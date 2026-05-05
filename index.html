@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>City Weather</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="weather-panel" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">Live city forecast</p>
+          <h1 id="page-title">Weather, without the window squint.</h1>
+          <p class="lede">
+            The app checks your device location first, then falls back to your
+            network location to show local conditions automatically.
+          </p>
+        </div>
+
+        <form class="search-form" id="weather-form">
+          <label for="city-input">Search another city</label>
+          <div class="search-row">
+            <input
+              id="city-input"
+              name="city"
+              type="search"
+              placeholder="Try Chicago, Tokyo, or Mumbai"
+              autocomplete="address-level2"
+              required
+            />
+            <button type="submit">Check</button>
+          </div>
+        </form>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+
+        <section class="current-weather is-hidden" id="weather-card">
+          <div>
+            <p class="location" id="location"></p>
+            <p class="condition" id="condition"></p>
+          </div>
+          <div class="temperature-wrap">
+            <span class="weather-icon" id="weather-icon" aria-hidden="true">&#9728;</span>
+            <p class="temperature" id="temperature"></p>
+          </div>
+        </section>
+
+        <section class="metrics is-hidden" id="metrics" aria-label="Weather details">
+          <article>
+            <span>Feels like</span>
+            <strong id="feels-like"></strong>
+          </article>
+          <article>
+            <span>Humidity</span>
+            <strong id="humidity"></strong>
+          </article>
+          <article>
+            <span>Wind</span>
+            <strong id="wind"></strong>
+          </article>
+        </section>
+
+        <section class="forecast is-hidden" id="forecast" aria-label="Three day forecast"></section>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
