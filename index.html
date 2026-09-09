@@ -1,76 +1,479 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>City Weather</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <main class="app-shell">
-      <section class="weather-panel" aria-labelledby="page-title">
-        <div class="intro">
-          <p class="eyebrow">Live city forecast</p>
-          <h1 id="page-title">Weather, without the window squint.</h1>
-          <p class="lede">
-            The app checks your device location first, then falls back to your
-            network location to show local conditions automatically.
-          </p>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Minder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#2B3A2F;
+    --bg-panel:#243128;
+    --paper:#F5EFDE;
+    --paper-line:#E4DAC0;
+    --ink:#26291F;
+    --ink-soft:#5B5C4E;
+    --cream:#F3EFE1;
+    --cream-soft:#B9C2B4;
+    --mustard:#D4A72C;
+    --mustard-ink:#4A3A0C;
+    --brick:#B4552F;
+    --brick-ink:#4A2312;
+    --sage:#7A9376;
+    --rule:#3C4B3F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    padding:40px 20px 80px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+  header{margin-bottom:32px;}
+  .eyebrow{font-size:13px;letter-spacing:.02em;color:var(--sage);margin:0 0 6px;}
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:40px;
+    margin:0 0 8px;
+    color:var(--cream);
+    letter-spacing:-.01em;
+  }
+  .sub{font-size:15px;color:var(--cream-soft);margin:0;max-width:46ch;line-height:1.5;}
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    margin:28px 0;
+    padding:16px 18px;
+    background:var(--bg-panel);
+    border:1px solid var(--rule);
+    border-radius:10px;
+  }
+  .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;}
+  .seg button{
+    background:transparent;border:none;color:var(--cream-soft);
+    font-family:'Work Sans',sans-serif;font-size:14px;font-weight:500;
+    padding:9px 18px;cursor:pointer;transition:background .15s ease,color .15s ease;
+  }
+  .seg button.active{background:var(--mustard);color:var(--mustard-ink);}
+  .seg button:not(.active):hover{background:#33443A;color:var(--cream);}
+
+  .field{display:flex;align-items:center;gap:8px;}
+  .field label{font-size:13px;color:var(--cream-soft);}
+  .field input[type=number]{
+    width:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--rule);
+    background:#1F2B23;color:var(--cream);font-size:14px;font-family:'Work Sans',sans-serif;
+  }
+  .field input[type=number]:focus{outline:2px solid var(--mustard);outline-offset:1px;}
+
+  .suggest-btn{
+    margin-left:auto;
+    background:var(--mustard);
+    color:var(--mustard-ink);
+    border:none;
+    padding:11px 22px;
+    border-radius:8px;
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  .suggest-btn:hover{background:#E3B740;}
+  .suggest-btn:active{transform:scale(.97);}
+
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:6px;
+    padding:28px 30px 22px;
+    position:relative;
+    box-shadow:0 12px 28px rgba(0,0,0,.28);
+  }
+  .card .meal-tag{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0 0 2px;
+  }
+  .card h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0 0 18px;
+    color:var(--ink);
+  }
+  .dish-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:16px;
+    padding:11px 0;
+    border-top:1px dashed var(--paper-line);
+  }
+  .dish-row:first-of-type{border-top:none;}
+  .dish-main{display:flex;flex-direction:column;gap:2px;}
+  .dish-name{font-size:16px;font-weight:500;}
+  .dish-role{font-size:12px;color:var(--ink-soft);}
+  .dish-tags{display:flex;gap:6px;margin-top:2px;}
+  .tag{font-size:10px;padding:2px 7px;border-radius:20px;white-space:nowrap;}
+  .tag.veg{background:#DCE7CE;color:#3C5426;}
+  .tag.nonveg{background:#F0D6C8;color:var(--brick-ink);}
+  .qty{font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;}
+
+  .card-actions{
+    display:flex;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--paper-line);
+  }
+  .card-actions button{
+    font-family:'Work Sans',sans-serif;font-size:13px;font-weight:500;
+    padding:9px 16px;border-radius:7px;cursor:pointer;border:1px solid transparent;
+  }
+  .btn-regenerate{background:transparent;border-color:var(--ink-soft);color:var(--ink);}
+  .btn-regenerate:hover{background:#EAE2C8;}
+  .btn-save{background:var(--sage);color:#12200F;font-weight:600;}
+  .btn-save:hover{background:#8CA888;}
+  .btn-save:disabled{opacity:.5;cursor:default;}
+
+  .empty-card{
+    background:var(--bg-panel);
+    border:1px dashed var(--rule);
+    border-radius:6px;
+    padding:36px 30px;
+    text-align:center;
+    color:var(--cream-soft);
+    font-size:14px;
+  }
+
+  .history{margin-top:44px;}
+  .history-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .history-head h3{
+    font-family:'Fraunces',serif;font-weight:500;font-size:18px;margin:0;color:var(--cream);
+  }
+  .history-count{font-size:13px;color:var(--cream-soft);}
+
+  .history-empty{font-size:14px;color:var(--cream-soft);padding:20px 0;}
+
+  .h-entry{
+    border-top:1px solid var(--rule);
+    padding:14px 0;
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .h-entry:last-child{padding-bottom:0;}
+  .h-meta{font-size:12px;color:var(--sage);margin:0 0 6px;}
+  .h-dishes{font-size:14px;color:var(--cream);line-height:1.5;margin:0;}
+  .h-people{color:var(--cream-soft);font-size:12px;}
+  .h-del{
+    background:none;border:none;color:var(--cream-soft);cursor:pointer;
+    font-size:12px;padding:4px 8px;align-self:flex-start;flex-shrink:0;
+  }
+  .h-del:hover{color:var(--brick);}
+
+  .loading{font-size:14px;color:var(--cream-soft);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Menu Minder</p>
+    <h1>What's on the table</h1>
+    <p class="sub">Suggests a lunch or dinner menu with main-ingredient quantities given per family of 4, scaled to how many families you're cooking for, and remembers what you've already cooked so it doesn't repeat itself.</p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" id="meal-seg">
+      <button data-meal="lunch" class="active">Lunch</button>
+      <button data-meal="dinner">Dinner</button>
+    </div>
+    <div class="field">
+      <label for="families">Families of 4</label>
+      <input type="number" id="families" min="1" max="15" step="1" value="2">
+    </div>
+    <button class="suggest-btn" id="suggest-btn">Suggest menu</button>
+  </div>
+
+  <div id="card-slot">
+    <div class="empty-card">Pick a meal and hit "Suggest menu" to get started.</div>
+  </div>
+
+  <div class="history">
+    <div class="history-head">
+      <h3>History</h3>
+      <span class="history-count" id="history-count"></span>
+    </div>
+    <div id="history-slot"><p class="loading">Loading history…</p></div>
+  </div>
+</div>
+
+<script>
+const DISHES = [
+  {id:'d01',name:'Mutton korma',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:600,ingredient:'mutton'},
+  {id:'d02',name:'Chicken chettinad',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:600,ingredient:'chicken'},
+  {id:'d03',name:'Malabar fish curry',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:500,ingredient:'fish'},
+  {id:'d04',name:'Mutton kheema masala',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:500,ingredient:'mutton mince'},
+  {id:'d05',name:'Chicken chukka',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:600,ingredient:'chicken'},
+  {id:'d06',name:'Mutton varutharacha curry',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:600,ingredient:'mutton'},
+  {id:'d07',name:'Prawn Malabar curry',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:400,ingredient:'prawns'},
+  {id:'d08',name:'Mutton nihari',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:600,ingredient:'mutton'},
+  {id:'d09',name:'Chicken rezala',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:600,ingredient:'chicken'},
+  {id:'d10',name:'Beef ularthiyathu',type:'main',cuisine:'muslim',veg:false,unit:'g',per4:500,ingredient:'beef'},
+  {id:'d11',name:'Dal tadka',type:'main',cuisine:'indian',veg:true,unit:'g',per4:200,ingredient:'toor dal'},
+  {id:'d12',name:'Paneer butter masala',type:'main',cuisine:'indian',veg:true,unit:'g',per4:300,ingredient:'paneer'},
+  {id:'d13',name:'Chana masala',type:'main',cuisine:'indian',veg:true,unit:'g',per4:200,ingredient:'chickpeas'},
+  {id:'d14',name:'Chicken manchurian',type:'main',cuisine:'chinese',veg:false,unit:'g',per4:500,ingredient:'chicken'},
+  {id:'d15',name:'Vegetable stir-fry',type:'main',cuisine:'chinese',veg:true,unit:'g',per4:400,ingredient:'mixed vegetables'},
+
+  {id:'s01',name:'Kozhi porichathu',type:'side',cuisine:'muslim',veg:false,unit:'g',per4:400,ingredient:'chicken'},
+  {id:'s02',name:'Egg roast',type:'side',cuisine:'muslim',veg:false,unit:'piece',per4:8,ingredient:'eggs'},
+  {id:'s03',name:'Cabbage poriyal',type:'side',cuisine:'indian',veg:true,unit:'g',per4:300,ingredient:'cabbage'},
+  {id:'s04',name:'Beans thoran',type:'side',cuisine:'indian',veg:true,unit:'g',per4:300,ingredient:'beans'},
+  {id:'s05',name:'Cucumber onion raita',type:'side',cuisine:'indian',veg:true,unit:'g',per4:250,ingredient:'curd'},
+  {id:'s06',name:'Kachumber salad',type:'side',cuisine:'indian',veg:true,unit:'g',per4:300,ingredient:'cucumber and tomato'},
+  {id:'s07',name:'Papad and pickle plate',type:'side',cuisine:'indian',veg:true,unit:'piece',per4:8,ingredient:'papads'},
+  {id:'s08',name:'Roasted mixed vegetables',type:'side',cuisine:'continental',veg:true,unit:'g',per4:350,ingredient:'mixed vegetables'},
+
+  {id:'c01',name:'Malabar chicken biryani',type:'carb',cuisine:'muslim',veg:false,unit:'g',per4:500,ingredient:'basmati rice'},
+  {id:'c02',name:'Dindigul mutton biryani',type:'carb',cuisine:'muslim',veg:false,unit:'g',per4:500,ingredient:'basmati rice'},
+  {id:'c03',name:'Ghee rice',type:'carb',cuisine:'muslim',veg:true,unit:'g',per4:400,ingredient:'basmati rice'},
+  {id:'c04',name:'Malabar parotta',type:'carb',cuisine:'muslim',veg:true,unit:'piece',per4:12,ingredient:'parottas'},
+  {id:'c05',name:'Ari pathiri',type:'carb',cuisine:'muslim',veg:true,unit:'piece',per4:8,ingredient:'pathiris'},
+  {id:'c06',name:'Steamed rice',type:'carb',cuisine:'any',veg:true,unit:'g',per4:400,ingredient:'rice'},
+  {id:'c07',name:'Roti',type:'carb',cuisine:'indian',veg:true,unit:'piece',per4:12,ingredient:'rotis'},
+  {id:'c08',name:'Naan',type:'carb',cuisine:'indian',veg:true,unit:'piece',per4:8,ingredient:'naans'},
+
+  {id:'e01',name:'Gulab jamun',type:'extra',cuisine:'indian',veg:true,unit:'piece',per4:8,ingredient:'gulab jamuns'},
+  {id:'e02',name:'Semiya payasam',type:'extra',cuisine:'muslim',veg:true,unit:'g',per4:150,ingredient:'semiya'},
+  {id:'e03',name:'Nagori halwa',type:'extra',cuisine:'muslim',veg:true,unit:'g',per4:250,ingredient:'wheat rava'},
+  {id:'e04',name:'Green salad',type:'extra',cuisine:'any',veg:true,unit:'g',per4:300,ingredient:'mixed vegetables'},
+];
+
+const ROLE_LABEL = {main:'Main', side:'Side', carb:'Carb', extra:'Extra'};
+const STORAGE_KEY = 'menu-history';
+const AVOID_LAST_N = 8;
+
+let state = {
+  meal: 'lunch',
+  families: 2,
+  history: [],
+  current: null,
+};
+
+function fmtQty(amount, unit, families, ingredient){
+  const scaled = amount * families;
+  if(unit === 'piece'){
+    return Math.max(1, Math.round(scaled)) + ' ' + ingredient;
+  }
+  if(scaled >= 1000){
+    return (scaled/1000).toFixed(scaled % 1000 === 0 ? 0 : 1) + ' kg ' + ingredient;
+  }
+  return Math.round(scaled/10)*10 + ' g ' + ingredient;
+}
+
+function recentDishIds(){
+  const recent = state.history.slice(0, AVOID_LAST_N);
+  const ids = new Set();
+  recent.forEach(entry => entry.dishIds.forEach(id => ids.add(id)));
+  return ids;
+}
+
+function pickDish(type, avoidIds){
+  let pool = DISHES.filter(d => d.type === type);
+  let fresh = pool.filter(d => !avoidIds.has(d.id));
+  if(fresh.length === 0) fresh = pool;
+  return fresh[Math.floor(Math.random() * fresh.length)];
+}
+
+function generateSuggestion(){
+  const avoid = recentDishIds();
+  const chosen = [];
+  const usedThisRound = new Set(avoid);
+
+  ['main','side','carb'].forEach(type => {
+    const dish = pickDish(type, usedThisRound);
+    usedThisRound.add(dish.id);
+    chosen.push(dish);
+  });
+
+  if(Math.random() < 0.55){
+    const extra = pickDish('extra', usedThisRound);
+    usedThisRound.add(extra.id);
+    chosen.push(extra);
+  }
+
+  state.current = {
+    meal: state.meal,
+    families: state.families,
+    dishes: chosen,
+    savedAt: null,
+  };
+  renderCard();
+}
+
+function renderCard(){
+  const slot = document.getElementById('card-slot');
+  if(!state.current){
+    slot.innerHTML = '<div class="empty-card">Pick a meal and hit "Suggest menu" to get started.</div>';
+    return;
+  }
+  const c = state.current;
+  const rows = c.dishes.map(d => `
+    <div class="dish-row">
+      <div class="dish-main">
+        <span class="dish-name">${d.name}</span>
+        <div class="dish-tags">
+          <span class="dish-role">${ROLE_LABEL[d.type]}</span>
+          <span class="tag ${d.veg ? 'veg' : 'nonveg'}">${d.veg ? 'Veg' : 'Non-veg'}</span>
         </div>
+      </div>
+      <span class="qty">${fmtQty(d.per4, d.unit, c.families, d.ingredient)}</span>
+    </div>
+  `).join('');
 
-        <form class="search-form" id="weather-form">
-          <label for="city-input">Search another city</label>
-          <div class="search-row">
-            <input
-              id="city-input"
-              name="city"
-              type="search"
-              placeholder="Try Chicago, Tokyo, or Mumbai"
-              autocomplete="address-level2"
-              required
-            />
-            <button type="submit">Check</button>
-          </div>
-        </form>
+  slot.innerHTML = `
+    <div class="card">
+      <p class="meal-tag">${c.meal === 'lunch' ? 'Lunch' : 'Dinner'} \u00b7 ${c.families} \u00d7 family of 4 (${c.families * 4} people)</p>
+      <h2>Today's suggestion</h2>
+      ${rows}
+      <div class="card-actions">
+        <button class="btn-regenerate" id="regen-btn">Regenerate</button>
+        <button class="btn-save" id="save-btn" ${c.savedAt ? 'disabled' : ''}>${c.savedAt ? 'Saved to history' : 'Save to history'}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('regen-btn').onclick = generateSuggestion;
+  document.getElementById('save-btn').onclick = saveCurrentToHistory;
+}
 
-        <p class="status" id="status" role="status" aria-live="polite"></p>
+async function saveCurrentToHistory(){
+  if(!state.current || state.current.savedAt) return;
+  const entry = {
+    id: 'h' + Date.now(),
+    date: new Date().toISOString(),
+    meal: state.current.meal,
+    families: state.current.families,
+    dishIds: state.current.dishes.map(d => d.id),
+    dishNames: state.current.dishes.map(d => d.name),
+  };
+  state.history.unshift(entry);
+  state.current.savedAt = entry.date;
+  renderCard();
+  renderHistory();
+  await persistHistory();
+}
 
-        <section class="current-weather is-hidden" id="weather-card">
-          <div>
-            <p class="location" id="location"></p>
-            <p class="condition" id="condition"></p>
-          </div>
-          <div class="temperature-wrap">
-            <span class="weather-icon" id="weather-icon" aria-hidden="true">&#9728;</span>
-            <p class="temperature" id="temperature"></p>
-          </div>
-        </section>
+async function deleteHistoryEntry(id){
+  state.history = state.history.filter(e => e.id !== id);
+  renderHistory();
+  await persistHistory();
+}
 
-        <section class="metrics is-hidden" id="metrics" aria-label="Weather details">
-          <article>
-            <span>Feels like</span>
-            <strong id="feels-like"></strong>
-          </article>
-          <article>
-            <span>Humidity</span>
-            <strong id="humidity"></strong>
-          </article>
-          <article>
-            <span>Wind</span>
-            <strong id="wind"></strong>
-          </article>
-        </section>
+async function storageGet(key){
+  if(typeof window.storage !== 'undefined' && window.storage){
+    try{
+      const result = await window.storage.get(key, false);
+      return result ? result.value : null;
+    }catch(err){
+      return null;
+    }
+  }
+  try{
+    return localStorage.getItem(key);
+  }catch(err){
+    return null;
+  }
+}
 
-        <section class="forecast is-hidden" id="forecast" aria-label="Three day forecast"></section>
-      </section>
-    </main>
+async function storageSet(key, value){
+  if(typeof window.storage !== 'undefined' && window.storage){
+    try{
+      await window.storage.set(key, value, false);
+      return;
+    }catch(err){
+      // fall through to localStorage
+    }
+  }
+  try{
+    localStorage.setItem(key, value);
+  }catch(err){
+    console.error('Could not save history', err);
+  }
+}
 
-    <script src="script.js"></script>
-  </body>
+async function persistHistory(){
+  await storageSet(STORAGE_KEY, JSON.stringify(state.history));
+}
+
+async function loadHistory(){
+  const raw = await storageGet(STORAGE_KEY);
+  try{
+    state.history = raw ? JSON.parse(raw) : [];
+  }catch(err){
+    state.history = [];
+  }
+  renderHistory();
+}
+
+function renderHistory(){
+  const slot = document.getElementById('history-slot');
+  const count = document.getElementById('history-count');
+  count.textContent = state.history.length ? state.history.length + ' saved' : '';
+
+  if(state.history.length === 0){
+    slot.innerHTML = '<p class="history-empty">Nothing saved yet. Suggestions you save will show up here, and get avoided in future picks.</p>';
+    return;
+  }
+
+  slot.innerHTML = state.history.map(e => {
+    const d = new Date(e.date);
+    const dateStr = d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+    return `
+      <div class="h-entry">
+        <div>
+          <p class="h-meta">${dateStr} \u00b7 ${e.meal === 'lunch' ? 'Lunch' : 'Dinner'} \u00b7 <span class="h-people">${e.families}\u00d7 family of 4</span></p>
+          <p class="h-dishes">${e.dishNames.join(', ')}</p>
+        </div>
+        <button class="h-del" data-id="${e.id}" aria-label="Delete entry">Remove</button>
+      </div>
+    `;
+  }).join('');
+
+  slot.querySelectorAll('.h-del').forEach(btn => {
+    btn.onclick = () => deleteHistoryEntry(btn.dataset.id);
+  });
+}
+
+document.getElementById('meal-seg').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#meal-seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.meal = btn.dataset.meal;
+});
+
+document.getElementById('families').addEventListener('change', e => {
+  let v = parseInt(e.target.value, 10);
+  if(isNaN(v) || v < 1) v = 1;
+  if(v > 15) v = 15;
+  e.target.value = v;
+  state.families = v;
+  if(state.current && !state.current.savedAt){
+    state.current.families = v;
+    renderCard();
+  }
+});
+
+document.getElementById('suggest-btn').addEventListener('click', generateSuggestion);
+
+state.families = parseInt(document.getElementById('families').value, 10);
+loadHistory();
+</script>
+</body>
 </html>
